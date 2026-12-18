@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Наша кухня">
+<meta name="theme-color" content="#1f4d3a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Наша кухня</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf6ee,#17140f);--ink:light-dark(#2a211a,#f1e9dc);--card:light-dark(#fff,#221d17);--line:light-dark(#e8dccb,#3a3128);--mut:light-dark(#7a6a58,#b3a28c);--g:light-dark(#1f4d3a,#163a2c);--t:light-dark(#d6452b,#ef6a4f);--ok:light-dark(#2e7d4f,#6fcf97);--soft:light-dark(#f3eadc,#2b241c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--t);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) 0 max(16px,env(safe-area-inset-right))}
+h1,h2,h3{line-height:1.1;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--g);color:#fff;padding:calc(20px + env(safe-area-inset-top)) 0 18px}
+header h1{font-size:clamp(32px,7vw,48px);font-weight:800}
+header p{margin:8px 0 0;opacity:.85;max-width:60ch}
+nav{position:sticky;top:0;padding-top:env(safe-area-inset-top)!important;z-index:5;background:var(--g);padding:0 0 12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{flex:1 1 0;min-height:44px;border:0;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font-weight:700;padding:8px 10px}
+.tabs button[aria-selected=true]{background:#fff;color:#1f4d3a}
+</style>
+<header><div class="wrap">
+<h1>Наша кухня</h1>
+<p>Меню на две недели, список покупок и подбор блюд по тому, что есть дома.</p>
+</div></header>
+<nav><div class="wrap tabs" role="tablist">
+<button id="t-menu" role="tab" data-tab="menu">Меню</button>
+<button id="t-shop" role="tab" data-tab="shop">Покупки</button>
+<button id="t-have" role="tab" data-tab="have">Что приготовить</button>
+</div></nav>
+
+<style>
+main{padding:20px 0 calc(60px + env(safe-area-inset-bottom))}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.seg{display:inline-flex;background:var(--soft);border-radius:12px;padding:4px}
+.seg button{border:0;background:none;min-height:40px;padding:6px 14px;border-radius:9px;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--t);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px}
+.day{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.day h3{font-size:18px;margin-bottom:8px}
+.dish{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 0;min-height:44px}
+.dish:first-of-type{border-top:0}
+.lbl{display:block;font-size:13px;color:var(--mut)}
+.nm{font-weight:700}
+.tag{display:inline-block;font-size:13px;margin-left:6px;padding:1px 8px;border-radius:99px;background:var(--soft);color:var(--mut);font-weight:600}
+.tag.ok{color:var(--ok)}.tag.no{color:var(--t)}
+.note{font-size:14px;color:var(--mut);margin:0 0 14px}
+.btn{border:0;border-radius:12px;min-height:44px;padding:8px 16px;font-weight:700;background:var(--t);color:#fff}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.cat{margin:22px 0 8px;font-size:15px;color:var(--mut);font-weight:700}
+.row{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px;min-height:48px}
+.row input{width:22px;height:22px;accent-color:var(--t);flex:none}
+.row .q{margin-left:auto;font-weight:700;white-space:nowrap}
+.row.done .n{text-decoration:line-through;color:var(--mut)}
+.row.home{opacity:.6}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:1px solid var(--line);background:var(--card);border-radius:99px;min-height:40px;padding:6px 14px;font-weight:600}
+.chips button[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}
+.sum{position:sticky;top:calc(68px + env(safe-area-inset-top));z-index:3;background:var(--t);color:#fff;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.sum button{background:#fff;color:var(--t);border:0;border-radius:10px;min-height:40px;padding:6px 12px;font-weight:700}
+.res h2{font-size:22px;margin:26px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-align:left;width:100%}
+.card .miss{font-size:14px;color:var(--t);margin-top:4px}
+</style>
+<main class="wrap">
+<section id="v-menu"></section>
+<section id="v-shop" hidden></section>
+<section id="v-have" hidden></section>
+</main>
+
+<style>
+#sheet{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45)}
+#sheet[hidden]{display:none}
+.panel{background:var(--bg);width:100%;max-width:640px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px 18px calc(28px + env(safe-area-inset-bottom))}
+.panel h2{font-size:26px;margin:6px 0 4px}
+.panel h4{margin:18px 0 6px;font-size:15px}
+.panel ul{margin:0;padding:0;list-style:none}
+.panel li{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.panel li b{margin-left:auto;white-space:nowrap}
+.panel li.h span::after{content:" · есть";color:var(--ok);font-weight:700;font-size:13px}
+.kid{background:var(--soft);border-radius:12px;padding:10px 12px;margin-top:14px}
+.close{float:right;border:0;background:var(--soft);border-radius:10px;min-height:40px;min-width:44px;font-weight:700}
+@media(min-width:700px){#sheet{align-items:center}.panel{border-radius:20px}}
+</style>
+<div id="sheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="sh-t" id="sh-body"></div></div>
+
+<script>
+{
+const CAT={m:'Мясо и рыба',v:'Овощи и фрукты',d:'Молочное и яйца',g:'Крупы, мука, макароны',b:'Бобовые',o:'Соусы и прочее'};
+const I={
+beef:['Говядина','m'],beefbone:['Говядина на кости','m'],mince:['Фарш','m'],chicken:['Куриное филе','m'],chickenleg:['Куриные бёдра или окорочка','m'],wings:['Куриные крылышки','m'],fish:['Рыба (минтай, хек)','m'],
+potato:['Картофель','v'],carrot:['Морковь','v'],onion:['Лук','v'],tomato:['Помидоры','v'],cucumber:['Огурцы','v'],pumpkin:['Тыква','v'],cabbage:['Капуста','v'],beet:['Свёкла','v'],pepper:['Болгарский перец','v'],zucchini:['Кабачок','v'],garlic:['Чеснок','v'],greens:['Зелень','v'],mushrooms:['Шампиньоны','v'],banana:['Бананы','v'],apple:['Яблоки','v'],
+eggs:['Яйца','d'],milk:['Молоко','d'],kefir:['Кефир','d'],cheese:['Сыр','d'],smetana:['Сметана','d'],tvorog:['Творог','d'],
+buckwheat:['Гречка','g'],rice:['Рис','g'],oats:['Овсяные хлопья','g'],flour:['Мука','g'],pasta:['Макароны','g'],spaghetti:['Спагетти или лагманная лапша','g'],mantydough:['Тесто для мант','g'],funchoza:['Фунчоза','g'],bread:['Хлеб','g'],
+lentilred:['Красная чечевица','b'],lentil:['Чечевица зелёная','b'],mash:['Маш','b'],chickpea:['Нут','b'],
+tomatopaste:['Томатная паста','o'],soy:['Соевый соус','o'],honey:['Мёд','o'],tomyum:['Паста том ям','o'],coconut:['Кокосовое молоко','o']};
+const D={
+omlet:{n:'Омлет с сыром и помидором',b:1,ing:[['eggs',6,'шт'],['milk',150,'мл'],['cheese',60,'г'],['tomato',1,'шт']],how:'Взбейте яйца с молоком, вылейте на сковороду, сверху положите помидор и тёртый сыр. Готовьте под крышкой 7–8 минут.',kid:'Подходит. Помидор дайте без кожицы, кусочками.'},
+oat_banana:{n:'Овсянка с бананом',b:1,ing:[['oats',160,'г'],['milk',700,'мл'],['banana',2,'шт']],how:'Хлопья варите в молоке 5–7 минут, в конце добавьте нарезанный банан.',kid:'Подходит, без сахара: банан даёт сладость.'},
+oat_apple:{n:'Овсянка с тёртым яблоком',b:1,ing:[['oats',160,'г'],['milk',700,'мл'],['apple',2,'шт']],how:'Хлопья варите в молоке 5–7 минут, в конце вмешайте тёртое яблоко.',kid:'Подходит.'},
+syrniki:{n:'Сырники',b:1,ing:[['tvorog',500,'г'],['eggs',1,'шт'],['flour',60,'г'],['smetana',150,'г']],how:'Смешайте творог, яйцо и муку, слепите сырники, обжарьте или запеките 20 минут при 190°. Сделайте двойную порцию и заморозьте половину.',kid:'Подходит, лучше запечённые.'},
+eggs_bread:{n:'Варёные яйца, хлеб, сыр, огурец',b:1,ing:[['eggs',8,'шт'],['bread',1,'шт'],['cheese',100,'г'],['cucumber',2,'шт']],how:'Яйца варите 8–9 минут, остальное нарежьте.',kid:'Яйцо разомните, огурец без кожуры.'},
+grechka_milk:{n:'Гречка с молоком',b:1,ing:[['buckwheat',200,'г'],['milk',700,'мл']],how:'Сварите гречку (можно с вечера) и залейте тёплым молоком.',kid:'Подходит.'},
+blini:{n:'Блины',b:1,ing:[['milk',500,'мл'],['eggs',2,'шт'],['flour',220,'г'],['smetana',150,'г']],how:'Смешайте тесто без комков и пожарьте тонкие блины на сухой сковороде.',kid:'Подходит, со сметаной или бананом.'},
+tvorog_banana:{n:'Творог с бананом',b:1,ing:[['tvorog',400,'г'],['banana',2,'шт']],how:'Разомните творог с бананом вилкой.',kid:'Подходит.'},
+tvorog_smetana:{n:'Творог со сметаной и яблоком',b:1,ing:[['tvorog',400,'г'],['smetana',150,'г'],['apple',1,'шт']],how:'Смешайте творог со сметаной и тёртым яблоком.',kid:'Подходит.'},
+oladyi:{n:'Оладьи на кефире',b:1,ing:[['kefir',500,'мл'],['eggs',2,'шт'],['flour',250,'г']],how:'Смешайте кефир, яйца и муку до густоты сметаны и пожарьте оладьи.',kid:'Подходит.'},
+lentil_soup:{n:'Чечевичный суп',ing:[['lentilred',300,'г'],['potato',2,'шт'],['carrot',2,'шт'],['onion',1,'шт'],['pumpkin',300,'г']],how:'Обжарьте лук и морковь, добавьте чечевицу, картофель, тыкву и 2 л воды. Варите 25–30 минут и пробейте блендером.',kid:'Отлично подходит, порцию отложите до соли.'},
+cutlets_chicken:{n:'Куриные котлеты с гречкой',ing:[['chicken',800,'г'],['onion',1,'шт'],['eggs',1,'шт'],['buckwheat',300,'г'],['cucumber',3,'шт']],how:'Прокрутите филе с луком, добавьте яйцо, сформируйте котлеты и запеките 25 минут при 190°. Гречку сварите сразу на два дня.',kid:'Подходит.'},
+kupecheskaya:{n:'Гречка по-купечески',ing:[['beef',500,'г'],['buckwheat',400,'г'],['carrot',2,'шт'],['onion',2,'шт'],['tomato',3,'шт']],how:'Обжарьте мясо кусочками с луком и морковью, потушите 40 минут. Всыпьте гречку, залейте водой на 2 см и готовьте под крышкой 20 минут. Из помидоров сделайте салат.',kid:'Подходит, мясо порежьте мелко.'},
+mash_soup:{n:'Суп с машем',ing:[['mash',200,'г'],['rice',100,'г'],['beef',400,'г'],['potato',2,'шт'],['carrot',2,'шт'],['onion',1,'шт'],['tomato',2,'шт']],how:'Замочите маш на ночь. Обжарьте мясо с луком, морковью и помидором, залейте водой, добавьте маш и варите 40 минут. Затем добавьте картофель и рис и варите ещё 20 минут.',kid:'Маш хорошо разварите, давайте понемногу.'},
+manty:{n:'Манты с тыквой',ing:[['mantydough',650,'г'],['mince',700,'г'],['onion',4,'шт'],['pumpkin',300,'г']],how:'Смешайте фарш с мелким луком и тыквой, налепите манты и готовьте на пару 40 минут. Лишние заморозьте сырыми.',kid:'Подходит, разрежьте на кусочки.'},
+fish_potato:{n:'Рыба, запечённая с картошкой',ing:[['fish',800,'г'],['potato',8,'шт'],['carrot',2,'шт']],how:'Разложите рыбу и дольки картошки на противне, полейте маслом, посолите и запекайте 35–40 минут при 200°. Из моркови сделайте тёртый салат.',kid:'Тщательно проверьте рыбу на кости.'},
+plov:{n:'Плов и шакарап',ing:[['rice',600,'г'],['beef',700,'г'],['carrot',5,'шт'],['onion',3,'шт'],['garlic',1,'гол.'],['tomato',4,'шт']],how:'Обжарьте мясо, лук и морковь, залейте водой, потушите 30 минут. Добавьте промытый рис и чеснок, залейте водой и готовьте под крышкой до готовности. Для шакарапа нарежьте помидоры и лук.',kid:'Плов жирный: дайте малышу рис и морковь сверху, без шакарапа.'},
+borsch:{n:'Борщ',ing:[['beef',500,'г'],['beet',2,'шт'],['cabbage',400,'г'],['potato',3,'шт'],['carrot',1,'шт'],['onion',1,'шт'],['tomatopaste',2,'ст.л.'],['smetana',150,'г']],how:'Сварите бульон за 1,5 часа. Добавьте картофель и капусту, затем обжаренные свёклу, морковь, лук и томатную пасту. Варите ещё 15 минут.',kid:'Подходит, без сметаны с жирностью выше 15%.'},
+francuzski:{n:'Мясо по-французски',ing:[['beef',800,'г'],['potato',8,'шт'],['onion',2,'шт'],['cheese',200,'г'],['smetana',200,'г']],how:'Выложите слоями картофель, отбитое мясо и лук, смажьте сметаной вместо майонеза, сверху посыпьте сыром. Запекайте 50 минут при 190°.',kid:'Малышу картошку и мясо без сырной корки.'},
+lagman:{n:'Лагман',ing:[['beef',600,'г'],['spaghetti',500,'г'],['pepper',2,'шт'],['carrot',1,'шт'],['onion',2,'шт'],['tomato',2,'шт'],['garlic',1,'гол.'],['cucumber',3,'шт']],how:'Обжарьте мясо, добавьте овощи и томат, залейте водой и тушите 30 минут. Лапшу отварите отдельно.',kid:'Малышу без острого и чеснока, лапшу порежьте.'},
+shorpo:{n:'Шорпо',ing:[['beefbone',1000,'г'],['potato',4,'шт'],['carrot',2,'шт'],['onion',1,'шт'],['greens',1,'пучок']],how:'Варите мясо на кости 2 часа, снимая пену. Добавьте крупно нарезанные картофель, морковь и лук и варите ещё 25 минут. Подавайте с зеленью.',kid:'Подходит.'},
+tefteli:{n:'Тефтели в томатном соусе с рисом',ing:[['mince',600,'г'],['rice',550,'г'],['onion',1,'шт'],['carrot',1,'шт'],['tomatopaste',3,'ст.л.']],how:'Смешайте фарш со 150 г отварного риса и тёртым луком, слепите тефтели. Тушите их 30 минут в соусе из томатной пасты, моркови и воды. Остальной рис — на гарнир.',kid:'Подходит.'},
+makarony:{n:'Макароны с фаршем и овощами',ing:[['pasta',400,'г'],['mince',500,'г'],['carrot',1,'шт'],['zucchini',1,'шт'],['tomato',2,'шт'],['onion',1,'шт'],['cucumber',2,'шт']],how:'Обжарьте фарш с луком, добавьте тёртые морковь и кабачок и помидоры, потушите 15 минут. Смешайте с отварными макаронами.',kid:'Подходит.'},
+grechka_soup:{n:'Суп с гречкой',ing:[['chickenleg',600,'г'],['buckwheat',120,'г'],['potato',3,'шт'],['carrot',1,'шт'],['onion',1,'шт']],how:'Варите курицу 40 минут, добавьте картофель и гречку, затем обжаренные лук и морковь. Варите ещё 20 минут.',kid:'Подходит.'},
+fish_cutlets:{n:'Рыбные котлеты с пюре',ing:[['fish',700,'г'],['onion',1,'шт'],['eggs',1,'шт'],['potato',8,'шт'],['milk',150,'мл']],how:'Прокрутите филе с луком, добавьте яйцо и запеките котлеты 20 минут при 190°. Сделайте пюре на молоке.',kid:'Подходит, но проверьте фарш на мелкие кости.'},
+golubcy:{n:'Ленивые голубцы',ing:[['cabbage',600,'г'],['mince',500,'г'],['rice',150,'г'],['carrot',1,'шт'],['onion',1,'шт'],['tomatopaste',2,'ст.л.'],['smetana',150,'г']],how:'Смешайте фарш, мелко нарезанную капусту и полуготовый рис, сформируйте шарики. Тушите 40 минут в соусе из моркови, томата и сметаны.',kid:'Подходит.'},
+myaso_ris:{n:'Мясо с рисом и шакарап',ing:[['beef',600,'г'],['rice',500,'г'],['carrot',2,'шт'],['onion',3,'шт'],['tomato',4,'шт']],how:'Тушите мясо с луком и морковью 1 час. Рис отварите отдельно. Для шакарапа нарежьте помидоры и лук.',kid:'Подходит, мясо порежьте мелко.'},
+mampar:{n:'Мампар',ing:[['beef',400,'г'],['flour',300,'г'],['eggs',1,'шт'],['pepper',1,'шт'],['carrot',1,'шт'],['onion',1,'шт'],['tomato',2,'шт'],['potato',2,'шт']],how:'Замесите тесто, раскатайте и нарежьте кусочками. Обжарьте мясо с овощами, залейте водой и варите 30 минут, затем добавьте тесто на 5–7 минут.',kid:'Без острого, тесто порежьте мельче.'},
+samsa:{n:'Самса',ing:[['flour',600,'г'],['kefir',250,'мл'],['beef',600,'г'],['onion',3,'шт'],['eggs',1,'шт']],how:'Замесите тесто на кефире. Мясо мелко порежьте с луком, слепите самсу, смажьте яйцом и запекайте 30–35 минут при 200°.',kid:'Тяжёлое блюдо: малышу немного начинки.'},
+chicken_chickpea:{n:'Курица с нутом и овощами',ing:[['chickenleg',1200,'г'],['chickpea',250,'г'],['carrot',2,'шт'],['pumpkin',400,'г'],['onion',1,'шт'],['pepper',1,'шт']],how:'Замочите нут на ночь и отварите 40 минут. Разложите курицу, нут и овощи на противне и запекайте 45 минут при 200°.',kid:'Нут разомните, мясо снимите с костей.'},
+ragu:{n:'Рагу с мясом и овощами',ing:[['beef',500,'г'],['potato',4,'шт'],['zucchini',1,'шт'],['carrot',2,'шт'],['cabbage',300,'г'],['pepper',1,'шт'],['onion',1,'шт'],['tomato',2,'шт']],how:'Обжарьте мясо, добавьте овощи слоями и тушите под крышкой 50 минут.',kid:'Отлично подходит.'},
+wings:{n:'Крылышки с картошкой в духовке',ing:[['wings',1200,'г'],['potato',8,'шт'],['carrot',2,'шт']],how:'Замаринуйте крылышки, выложите на противень с картошкой и морковью и запекайте 45 минут при 200°.',kid:'Снимите мясо с костей, кожу уберите.'},
+funchoza:{n:'Фунчоза с курицей',ing:[['funchoza',250,'г'],['chicken',400,'г'],['carrot',2,'шт'],['pepper',1,'шт'],['cucumber',2,'шт'],['soy',3,'ст.л.'],['garlic',1,'гол.']],how:'Обжарьте курицу полосками с овощами, смешайте с запаренной фунчозой и соевым соусом.',kid:'Соевый соус солёный: малышу порцию до соуса.'},
+kislo:{n:'Курица в кисло-сладком соусе',ing:[['chicken',700,'г'],['pepper',2,'шт'],['carrot',1,'шт'],['onion',1,'шт'],['tomatopaste',2,'ст.л.'],['honey',2,'ст.л.'],['soy',2,'ст.л.'],['rice',400,'г']],how:'Обжарьте курицу с овощами. Соус сделайте сами из томатной пасты, мёда, соевого соуса и воды. Подавайте с рисом.',kid:'Малышу курицу и рис до соуса.'},
+lentil_stew:{n:'Тушёная чечевица с мясом',ing:[['lentil',300,'г'],['beef',500,'г'],['carrot',2,'шт'],['onion',1,'шт'],['tomatopaste',2,'ст.л.']],how:'Потушите мясо с луком и морковью 40 минут, добавьте чечевицу, томат и воду и тушите ещё 30 минут.',kid:'Подходит, первый раз давайте понемногу.'},
+zapekanka:{n:'Картофельная запеканка с фаршем',ing:[['potato',10,'шт'],['mince',500,'г'],['onion',1,'шт'],['cheese',100,'г'],['milk',150,'мл'],['eggs',1,'шт']],how:'Сделайте пюре, выложите в форму слоями с обжаренным фаршем, сверху посыпьте сыром. Запекайте 25 минут при 190°.',kid:'Подходит.'},
+tomyum:{n:'Курица в стиле том ям',ing:[['chicken',600,'г'],['mushrooms',300,'г'],['tomyum',2,'ст.л.'],['coconut',400,'мл'],['rice',400,'г'],['tomato',2,'шт']],how:'Обжарьте курицу и грибы, добавьте пасту том ям, кокосовое молоко и помидоры, потушите 15 минут. Подавайте с рисом.',kid:'Острое блюдо: малышу не давать.'},
+cutlets_meat:{n:'Мясные котлеты с пюре',ing:[['mince',800,'г'],['onion',1,'шт'],['eggs',1,'шт'],['potato',8,'шт'],['milk',150,'мл']],how:'Сформируйте котлеты из фарша с луком и яйцом и запеките 25 минут при 190°. Сделайте пюре на молоке.',kid:'Подходит.'}};
+const ALT=['ragu','wings','funchoza','kislo','lentil_stew','zapekanka','tomyum','cutlets_meat'];
+const DAYS=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
+const W=[
+[['omlet',['lentil_soup','cutlets_chicken']],['oat_banana',['kupecheskaya']],['syrniki',['mash_soup','manty']],['eggs_bread',['fish_potato']],['grechka_milk',['plov']],['blini',['borsch','francuzski']],['tvorog_banana',['lagman']]],
+[['oat_apple',['shorpo','tefteli']],['omlet',['makarony']],['syrniki',['grechka_soup','fish_cutlets']],['tvorog_smetana',['golubcy']],['grechka_milk',['myaso_ris']],['oladyi',['mampar','samsa']],['eggs_bread',['chicken_chickpea']]]];
+const EXTRA=[['apple',10,'шт'],['banana',6,'шт'],['kefir',2000,'мл']];
+const K='nasha-kuhnya-v1';
+let S={tab:'menu',week:0,have:[],bought:[[],[]],hide:false};
+const $=i=>document.getElementById(i);
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const fmt=(q,u)=>{q=Math.round(q*10)/10;if(u==='г'&&q>=1000)return String(q/1000).replace('.',',')+' кг';if(u==='мл'&&q>=1000)return String(q/1000).replace('.',',')+' л';return String(q).replace('.',',')+' '+u};
+const SUB={beef:['beefbone','mince'],beefbone:['beef'],mince:['beef'],chicken:['chickenleg','wings'],chickenleg:['chicken','wings'],wings:['chicken','chickenleg'],pasta:['spaghetti'],spaghetti:['pasta'],lentil:['lentilred'],lentilred:['lentil'],mantydough:['flour'],kefir:['milk']};
+const OPT=['greens','garlic'];
+const own=k=>S.have.includes(k)||S.bought.some(b=>b.some(x=>x.split('|')[0]===k));
+const any=()=>Object.keys(I).some(own);
+const has=k=>own(k)||(SUB[k]||[]).some(own);
+const miss=id=>[...new Set(D[id].ing.map(x=>x[0]))].filter(k=>!OPT.includes(k)&&!has(k));
+
+function tab(t){S.tab=t;for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-selected',b.dataset.tab===t);for(const v of['menu','shop','have'])$('v-'+v).hidden=v!==t;render();save()}
+function weekSeg(){return `<div class="seg">${[0,1].map(w=>`<button data-week="${w}" aria-pressed="${S.week===w}">Неделя ${w+1}</button>`).join('')}</div>`}
+function badge(id){if(!any())return'';const m=miss(id);return m.length?`<span class="tag no">нет: ${m.map(k=>I[k][0].toLowerCase()).join(', ')}</span>`:'<span class="tag ok">всё есть</span>'}
+function dishBtn(id,l){return `<button class="dish" data-dish="${id}"><span class="lbl">${l}</span><span class="nm">${D[id].n}</span>${badge(id)}</button>`}
+
+function renderMenu(){
+ const days=W[S.week].map(([b,m],i)=>`<article class="day"><h3>${DAYS[i]}</h3>${dishBtn(b,'Завтрак')}${m.map((x,j)=>dishBtn(x,m.length>1?(j?'Второе':'Обед'):'Блюдо дня (обед и ужин)')).join('')}</article>`).join('');
+ $('v-menu').innerHTML=`<div class="bar">${weekSeg()}</div><p class="note">Нажмите на блюдо, чтобы увидеть продукты и рецепт. Порцию малыша отделяйте до соли.</p><div class="grid">${days}</div>
+ <h3 class="cat">Чем заменить любой день</h3><div class="grid">${ALT.map(id=>`<div class="day">${dishBtn(id,'Замена')}</div>`).join('')}</div>`;
+}
+function shopList(w){
+ const m=new Map();const add=([k,q,u])=>{const key=k+'|'+u;const e=m.get(key)||{k,u,q:0};e.q+=q;m.set(key,e)};
+ for(const [b,ms] of W[w])for(const id of [b,...ms])D[id].ing.forEach(add);
+ EXTRA.forEach(add);return [...m.values()];
+}
+function renderShop(){
+ const list=shopList(S.week),bought=S.bought[S.week];
+ let html=`<div class="bar">${weekSeg()}<button class="btn ghost" id="hide">${S.hide?'Показать всё':'Скрыть то, что есть дома'}</button><button class="btn" id="copy">Скопировать список</button></div><p class="note">Количество примерное, на семью из 4 человек. В список уже входят фрукты и кефир на перекусы. Отмеченное здесь считается купленным и есть дома: меню и подбор блюд это учитывают.</p>`;
+ for(const c in CAT){
+  const rows=list.filter(e=>I[e.k][1]===c&&!(S.hide&&S.have.includes(e.k))).sort((a,b)=>I[a.k][0].localeCompare(I[b.k][0],'ru'));
+  if(!rows.length)continue;
+  html+=`<h3 class="cat">${CAT[c]}</h3>`+rows.map(e=>{const id=e.k+'|'+e.u,d=bought.includes(id),h=S.have.includes(e.k);return `<label class="row${d?' done':''}${h?' home':''}"><input type="checkbox" data-buy="${id}"${d?' checked':''}><span class="n">${I[e.k][0]}${h?' <span class="tag ok">есть дома</span>':''}</span><span class="q">${fmt(e.q,e.u)}</span></label>`}).join('');
+ }
+ $('v-shop').innerHTML=html+`<p class="note" id="copied" aria-live="polite"></p>`;
+}
+function renderHave(){
+ let html=`<div class="sum"><span>Есть дома: <b>${Object.keys(I).filter(own).length}</b></span><button id="toRes">Смотреть варианты ↓</button>${any()?'<button id="clr">Сбросить</button>':''}</div><p class="note">Отметьте, что есть дома: соль, масло и специи учитывать не нужно. Похожие продукты взаимозаменяемы: любое мясо, любая курица, макароны и спагетти, оба вида чечевицы, мука вместо готового теста.</p>`;
+ for(const c in CAT){const ks=Object.keys(I).filter(k=>I[k][1]===c).sort((a,b)=>I[a][0].localeCompare(I[b][0],'ru'));html+=`<h3 class="cat">${CAT[c]}</h3><div class="chips">${ks.map(k=>`<button data-have="${k}" aria-pressed="${own(k)}">${I[k][0]}</button>`).join('')}</div>`}
+ const all=Object.keys(D).map(id=>({id,m:miss(id)}));
+ const ready=all.filter(x=>!x.m.length),almost=all.filter(x=>x.m.length&&x.m.length<=2).sort((a,b)=>a.m.length-b.m.length);
+ const card=x=>`<button class="card" data-dish="${x.id}"><span class="lbl">${D[x.id].b?'Завтрак':'Основное блюдо'}</span><span class="nm">${D[x.id].n}</span>${x.m.length?`<div class="miss">Докупить: ${x.m.map(k=>I[k][0].toLowerCase()).join(', ')}</div>`:''}</button>`;
+ html+=`<div class="res" id="res">`;
+ if(!any())html+=`<h2>Варианты появятся здесь</h2><p class="note">Отметьте продукты выше.</p>`;
+ else html+=`<h2>Можно приготовить сейчас: ${ready.length}</h2><div class="grid">${ready.map(card).join('')||'<p class="note">Пока ничего: отметьте ещё продукты.</p>'}</div><h2>Не хватает 1–2 продуктов: ${almost.length}</h2><div class="grid">${almost.map(card).join('')||'<p class="note">Нет.</p>'}</div>`;
+ $('v-have').innerHTML=html+'</div>';
+}
+function render(){if(S.tab==='menu')renderMenu();else if(S.tab==='shop')renderShop();else renderHave()}
+
+let last=null;
+function openDish(id){
+ const d=D[id];last=document.activeElement;
+ $('sh-body').innerHTML=`<button class="close" id="shx" aria-label="Закрыть">✕</button><span class="lbl">${d.b?'Завтрак':'Основное блюдо'} · на 4 человек</span><h2 id="sh-t">${d.n}</h2>
+ <h4>Продукты</h4><ul>${d.ing.map(([k,q,u])=>`<li class="${has(k)?'h':''}"><span>${I[k][0]}</span><b>${fmt(q,u)}</b></li>`).join('')}</ul>
+ <h4>Как готовить</h4><p style="margin:0">${d.how}</p><div class="kid"><b>Малышу:</b> ${d.kid}</div>`;
+ $('sheet').hidden=false;$('shx').focus();
+}
+function closeDish(){$('sheet').hidden=true;last?.focus?.()}
+
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button,input');if(!t)return;
+ if(t.dataset.tab)tab(t.dataset.tab);
+ else if(t.dataset.week){S.week=+t.dataset.week;render();save()}
+ else if(t.dataset.dish)openDish(t.dataset.dish);
+ else if(t.dataset.have){const k=t.dataset.have;if(own(k)){S.have=S.have.filter(x=>x!==k);S.bought=S.bought.map(b=>b.filter(x=>x.split('|')[0]!==k))}else S.have.push(k);const y=scrollY;render();scrollTo(0,y);save()}
+ else if(t.dataset.buy){const b=S.bought[S.week],i=b.indexOf(t.dataset.buy);i<0?b.push(t.dataset.buy):b.splice(i,1);t.closest('.row').classList.toggle('done',t.checked);save()}
+ else if(t.id==='hide'){S.hide=!S.hide;render();save()}
+ else if(t.id==='toRes')$('res').scrollIntoView({behavior:'smooth'});
+ else if(t.id==='clr'){S.have=[];S.bought=[[],[]];render();save()}
+ else if(t.id==='shx')closeDish();
+ else if(t.id==='copy'){
+  const b=S.bought[S.week];const txt=`Покупки, неделя ${S.week+1}\n`+shopList(S.week).filter(x=>!b.includes(x.k+'|'+x.u)&&!(S.hide&&S.have.includes(x.k))).map(x=>`— ${I[x.k][0]}: ${fmt(x.q,x.u)}`).join('\n');
+  navigator.clipboard.writeText(txt).then(()=>$('copied').textContent='Список скопирован (без купленного).',()=>$('copied').textContent='Не удалось скопировать в этом окне.');
+ }
+});
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeDish()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)closeDish()});
+
+function start(d){
+ try{const s=JSON.parse(localStorage.getItem(K)||'null');if(s)S={...S,...s}}catch(e){}
+ if(d&&d.tab)S={...S,...d};
+ if(!Array.isArray(S.bought)||S.bought.length<2)S.bought=[[],[]];
+ tab(S.tab);
+}
+start({});
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
