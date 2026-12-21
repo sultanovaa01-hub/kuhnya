@@ -2,50 +2,45 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Наша кухня">
-<meta name="theme-color" content="#1f4d3a">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" href="icon-192.png">
-<title>Наша кухня</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Наш дом</title>
+<meta name="claude:search" content="Семейный помощник по дому с двумя разделами. Кухня: меню на две недели, список покупок и подбор блюд по продуктам, которые есть дома. Уборка: дела на каждый день с галочками, перенос пропущенного, план недели и полный график редких дел. Тёплые кухонные цвета: зелёная шапка, сливочный фон, томатный акцент. Похоже на планировщик питания и чек-лист уборки.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fbf6ee,#17140f);--ink:light-dark(#2a211a,#f1e9dc);--card:light-dark(#fff,#221d17);--line:light-dark(#e8dccb,#3a3128);--mut:light-dark(#7a6a58,#b3a28c);--g:light-dark(#1f4d3a,#163a2c);--t:light-dark(#d6452b,#ef6a4f);--ok:light-dark(#2e7d4f,#6fcf97);--soft:light-dark(#f3eadc,#2b241c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:3px solid var(--t);outline-offset:2px}
-.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) 0 max(16px,env(safe-area-inset-right))}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
 h1,h2,h3{line-height:1.1;margin:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-header{background:var(--g);color:#fff;padding:calc(20px + env(safe-area-inset-top)) 0 18px}
+header{background:var(--g);color:#fff;padding:28px 0 16px}
 header h1{font-size:clamp(32px,7vw,48px);font-weight:800}
 header p{margin:8px 0 0;opacity:.85;max-width:60ch}
-nav{position:sticky;top:0;padding-top:env(safe-area-inset-top)!important;z-index:5;background:var(--g);padding:0 0 12px}
+.sect{display:flex;gap:8px;margin-top:18px;max-width:520px}
+.sect button{flex:1;min-height:48px;border:2px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:14px;font-weight:800;font-size:17px}
+.sect button[aria-pressed=true]{background:var(--t);border-color:var(--t)}
+nav{position:sticky;top:0;z-index:5;background:var(--g);padding:0 0 12px}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
 .tabs button{flex:1 1 0;min-height:44px;border:0;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font-weight:700;padding:8px 10px}
 .tabs button[aria-selected=true]{background:#fff;color:#1f4d3a}
 </style>
 <header><div class="wrap">
-<h1>Наша кухня</h1>
-<p>Меню на две недели, список покупок и подбор блюд по тому, что есть дома.</p>
+<h1>Наш дом</h1>
+<p>Кухня: меню, покупки и что приготовить. Уборка: дела на каждый день.</p>
+<div class="sect"><button data-sec="kitchen" aria-pressed="true">Кухня</button><button data-sec="clean" aria-pressed="false">Уборка</button></div>
 </div></header>
-<nav><div class="wrap tabs" role="tablist">
-<button id="t-menu" role="tab" data-tab="menu">Меню</button>
-<button id="t-shop" role="tab" data-tab="shop">Покупки</button>
-<button id="t-have" role="tab" data-tab="have">Что приготовить</button>
-</div></nav>
+<nav><div class="wrap tabs" role="tablist" id="tabs"></div></nav>
 
 <style>
-main{padding:20px 0 calc(60px + env(safe-area-inset-bottom))}
+main{padding:20px 0 60px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
 .seg{display:inline-flex;background:var(--soft);border-radius:12px;padding:4px}
 .seg button{border:0;background:none;min-height:40px;padding:6px 14px;border-radius:9px;font-weight:700}
@@ -71,22 +66,53 @@ main{padding:20px 0 calc(60px + env(safe-area-inset-bottom))}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{border:1px solid var(--line);background:var(--card);border-radius:99px;min-height:40px;padding:6px 14px;font-weight:600}
 .chips button[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}
-.sum{position:sticky;top:calc(68px + env(safe-area-inset-top));z-index:3;background:var(--t);color:#fff;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.sum{position:sticky;top:68px;z-index:3;background:var(--t);color:#fff;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
 .sum button{background:#fff;color:var(--t);border:0;border-radius:10px;min-height:40px;padding:6px 12px;font-weight:700}
 .res h2{font-size:22px;margin:26px 0 10px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-align:left;width:100%}
 .card .miss{font-size:14px;color:var(--t);margin-top:4px}
 </style>
+<style>
+.ch{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px}
+.ch h2{font-size:clamp(28px,6vw,38px);font-weight:800}
+.prog{min-width:110px;flex:0 1 220px}
+.prog b{display:block;text-align:end}
+.pbar{height:10px;background:var(--soft);border-radius:99px;overflow:hidden;margin-top:6px}
+.pbar i{display:block;height:100%;background:var(--t);transition:width .3s}
+.strip{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.cdays{flex:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cd{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:6px 0;text-align:center;min-height:58px}
+.cd i{font-style:normal;display:block;font-size:13px;color:var(--mut)}
+.cd span{display:block;font-weight:800;font-size:18px;line-height:1.3}
+.cd em{display:block;height:6px;width:6px;border-radius:50%;margin:0 auto;background:transparent}
+.cd.full em{background:var(--ok)}
+.cd.today{border:2px solid var(--t)}
+.cd.sel{background:var(--g);border-color:var(--g);color:#fff}
+.cd.sel i{color:#fff;opacity:.8}
+.wb{flex:none;border:0;background:var(--soft);border-radius:10px;width:36px;min-height:44px;font-size:20px;font-weight:800}
+.row .q.mut{font-weight:600;color:var(--mut);font-size:14px;text-align:end;white-space:normal}
+.row .q.late,.cat.late{color:var(--t)}
+.row input:disabled{opacity:.5}
+.doneb{background:var(--g);color:#fff;border-radius:14px;padding:12px 14px;font-weight:700;margin-bottom:4px}
+.wd{display:block;width:100%;text-align:left}
+.wd.now{border:2px solid var(--t)}
+.wd h3{display:flex;justify-content:space-between;gap:8px}
+.wd h3 small{color:var(--mut);font-size:14px;font-weight:600}
+.wd .tag{margin:0 4px 6px 0;font-size:14px;color:var(--ink)}
+.wd .tag.rare{background:var(--t);color:#fff}
+.wd p{margin:0;color:var(--mut);font-size:14px}
+</style>
 <main class="wrap">
 <section id="v-menu"></section>
 <section id="v-shop" hidden></section>
 <section id="v-have" hidden></section>
+<section id="v-clean" hidden></section>
 </main>
 
 <style>
 #sheet{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45)}
 #sheet[hidden]{display:none}
-.panel{background:var(--bg);width:100%;max-width:640px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px 18px calc(28px + env(safe-area-inset-bottom))}
+.panel{background:var(--bg);width:100%;max-width:640px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px 18px 28px}
 .panel h2{font-size:26px;margin:6px 0 4px}
 .panel h4{margin:18px 0 6px;font-size:15px}
 .panel ul{margin:0;padding:0;list-style:none}
@@ -155,7 +181,7 @@ const W=[
 [['oat_apple',['shorpo','tefteli']],['omlet',['makarony']],['syrniki',['grechka_soup','fish_cutlets']],['tvorog_smetana',['golubcy']],['grechka_milk',['myaso_ris']],['oladyi',['mampar','samsa']],['eggs_bread',['chicken_chickpea']]]];
 const EXTRA=[['apple',10,'шт'],['banana',6,'шт'],['kefir',2000,'мл']];
 const K='nasha-kuhnya-v1';
-let S={tab:'menu',week:0,have:[],bought:[[],[]],hide:false};
+let S={tab:'menu',week:0,have:[],bought:[[],[]],hide:false,sec:'kitchen',ctab:'day'};
 const $=i=>document.getElementById(i);
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const fmt=(q,u)=>{q=Math.round(q*10)/10;if(u==='г'&&q>=1000)return String(q/1000).replace('.',',')+' кг';if(u==='мл'&&q>=1000)return String(q/1000).replace('.',',')+' л';return String(q).replace('.',',')+' '+u};
@@ -166,7 +192,17 @@ const any=()=>Object.keys(I).some(own);
 const has=k=>own(k)||(SUB[k]||[]).some(own);
 const miss=id=>[...new Set(D[id].ing.map(x=>x[0]))].filter(k=>!OPT.includes(k)&&!has(k));
 
-function tab(t){S.tab=t;for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-selected',b.dataset.tab===t);for(const v of['menu','shop','have'])$('v-'+v).hidden=v!==t;render();save()}
+function nav(){
+ const k=S.sec!=='clean';
+ $('tabs').innerHTML=k
+  ?[['menu','Меню'],['shop','Покупки'],['have','Что приготовить']].map(([v,l])=>`<button role="tab" data-tab="${v}" aria-selected="${S.tab===v}">${l}</button>`).join('')
+  :[['day','День'],['week','Неделя'],['all','График']].map(([v,l])=>`<button role="tab" data-ctab="${v}" aria-selected="${S.ctab===v}">${l}</button>`).join('');
+ for(const b of document.querySelectorAll('[data-sec]'))b.setAttribute('aria-pressed',b.dataset.sec===(k?'kitchen':'clean'));
+ for(const v of['menu','shop','have'])$('v-'+v).hidden=!k||v!==S.tab;
+ $('v-clean').hidden=k;
+}
+function tab(t){S.tab=t;S.sec='kitchen';nav();render();save()}
+function show(){nav();render();save()}
 function weekSeg(){return `<div class="seg">${[0,1].map(w=>`<button data-week="${w}" aria-pressed="${S.week===w}">Неделя ${w+1}</button>`).join('')}</div>`}
 function badge(id){if(!any())return'';const m=miss(id);return m.length?`<span class="tag no">нет: ${m.map(k=>I[k][0].toLowerCase()).join(', ')}</span>`:'<span class="tag ok">всё есть</span>'}
 function dishBtn(id,l){return `<button class="dish" data-dish="${id}"><span class="lbl">${l}</span><span class="nm">${D[id].n}</span>${badge(id)}</button>`}
@@ -202,7 +238,102 @@ function renderHave(){
  else html+=`<h2>Можно приготовить сейчас: ${ready.length}</h2><div class="grid">${ready.map(card).join('')||'<p class="note">Пока ничего: отметьте ещё продукты.</p>'}</div><h2>Не хватает 1–2 продуктов: ${almost.length}</h2><div class="grid">${almost.map(card).join('')||'<p class="note">Нет.</p>'}</div>`;
  $('v-have').innerHTML=html+'</div>';
 }
-function render(){if(S.tab==='menu')renderMenu();else if(S.tab==='shop')renderShop();else renderHave()}
+function render(){if(S.sec==='clean'){CL.render($('v-clean'),S.ctab);return}if(S.tab==='menu')renderMenu();else if(S.tab==='shop')renderShop();else renderHave()}
+
+/* ---------- Уборка ---------- */
+const CL=(()=>{
+ const T=[
+  ['dish','Посуда','d'],['things','Вещи по местам','d'],['stove','Газовая плита','d'],
+  ['wash','Стирка','w',[1,5]],['fl1','Мытьё полов, 1 этаж','w',[2,5]],['wc1','Санузел, 1 этаж','w',[3,6]],
+  ['plants','Полить растения','w',[1]],['dust1','Пыль с поверхностей, 1 этаж','w',[2]],['dust2','Пыль с поверхностей, 2 этаж','w',[3]],['stairs','Убрать под лестницей','w',[3]],['wc2','Санузел, 2 этаж','w',[4]],['chairs','Стулья','w',[4]],['vac','Пылесос','w',[6]],['fl2','Мытьё полов, 2 этаж','w',[6]],
+  ['bed','Смена постельного белья','n',10],
+  ['facade','Кухонный фасад','b',2,0],['hood','Вытяжка','b',2,0],['oven','Духовка','b',4,1],['micro','Микроволновка','b',4,1],
+  ['tambur','Тамбур','b',0,0],['yard','Двор','b',0,0],['balcony','Балкон','b',0,1],
+  ['web','Убрать паутину','m',10],['blank','Стирка одеял','m',25],
+  ['tile1','Кафель, 1 этаж','h',2,1],['tile2','Кафель, 2 этаж','h',2,3],
+  ['win1','Окна, 1 этаж','h',3,1],['cur1','Шторы, 1 этаж','h',3,1],['win2','Окна, 2 этаж','h',3,3],['cur2','Шторы, 2 этаж','h',3,3],
+  ['wall1','Стены, 1 этаж','h',4,1],['carpet','Стирка ковра','h',4,2],['wall2','Стены, 2 этаж','h',4,3],
+  ['furn1','Пыль с мебели, 1 этаж','h',5,1],['furn2','Пыль с мебели, 2 этаж','h',5,3]
+ ].map(([id,n,k,a,b])=>({id,n,k,a,b}));
+ const FREQ={d:'каждый день',w2:'2 раза в неделю',w1:'раз в неделю',n:'раз в 10 дней',b:'раз в 2 недели',m:'раз в месяц',h:'раз в полгода'};
+ const fk=t=>t.k=='w'?(t.a.length>1?'w2':'w1'):t.k;
+ const DW=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'],DWF=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'],DWA=['воскресеньям','понедельникам','вторникам','средам','четвергам','пятницам','субботам'];
+ const MG=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],MN=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+ const cap=s=>s[0].toUpperCase()+s.slice(1);
+ const nw=new Date(),TODAY=Math.floor(Date.UTC(nw.getFullYear(),nw.getMonth(),nw.getDate())/864e5);
+ const Dt=n=>{const d=new Date(n*864e5);return{y:d.getUTCFullYear(),m:d.getUTCMonth(),d:d.getUTCDate(),w:d.getUTCDay()}};
+ const par=n=>Math.floor((n+3)/7)%2;
+ const mon=n=>n-((Dt(n).w+6)%7);
+ const fd=n=>{const x=Dt(n);return x.d+' '+MG[x.m]};
+ const CK='uborka-v1';
+ let C={start:TODAY,done:{}};
+ try{const s=JSON.parse(localStorage.getItem(CK));if(s&&s.done)C=s}catch(e){}
+ const csave=()=>{try{localStorage.setItem(CK,JSON.stringify(C))}catch(e){}};
+ csave();
+ const isDue=(t,n)=>{const x=Dt(n);switch(t.k){
+  case'd':return true;case'w':return t.a.includes(x.w);case'n':return n%t.a==0;
+  case'b':return x.w==t.a&&par(n)==t.b;case'm':return x.d==t.a;
+  case'h':return x.m%6==t.a&&x.w==6&&Math.ceil(x.d/7)==t.b}};
+ const isDone=(id,n)=>(C.done[n]||[]).includes(id);
+ const lastDue=(t,n)=>{for(let i=n;i>=Math.max(C.start,n-200);i--)if(isDue(t,i))return i;return null};
+ const nextDue=(t,n)=>{for(let i=n;i<n+400;i++)if(isDue(t,i))return i};
+ function items(n){
+  const out=[];
+  for(const t of T){
+   if(t.k=='d'){out.push({t,sec:'d',ok:isDone(t.id,n)});continue}
+   if(n>TODAY){if(isDue(t,n))out.push({t,sec:'p',ok:false});continue}
+   const l=lastDue(t,n);if(l==null)continue;
+   let earlier=false;for(let i=l;i<n;i++)if(isDone(t.id,i)){earlier=true;break}
+   if(earlier)continue;
+   out.push({t,sec:l<n?'l':'p',from:l,ok:isDone(t.id,n)});
+  }
+  return out;
+ }
+ let sel=TODAY;
+ const row=q=>`<label class="row${q.ok?' done':''}"><input type="checkbox" data-task="${q.t.id}"${q.ok?' checked':''}${sel>TODAY?' disabled':''}><span class="n">${q.t.n}</span><span class="q mut${q.sec=='l'?' late':''}">${q.sec=='l'?'с '+fd(q.from):q.sec=='d'?'':FREQ[fk(q.t)]}</span></label>`;
+ function strip(){
+  const m=mon(sel);
+  return `<div class="strip"><button class="wb" data-cw="-1" aria-label="Предыдущая неделя">‹</button><div class="cdays">${[0,1,2,3,4,5,6].map(i=>{const n=m+i,y=Dt(n),a=n<=TODAY?items(n):[],full=a.length&&a.every(q=>q.ok);
+   return `<button class="cd${n==sel?' sel':''}${n==TODAY?' today':''}${full?' full':''}" data-cday="${n}" aria-label="${DWF[y.w]}, ${fd(n)}"><i>${DW[y.w]}</i><span>${y.d}</span><em></em></button>`}).join('')}</div><button class="wb" data-cw="1" aria-label="Следующая неделя">›</button></div>`;
+ }
+ function day(){
+  const x=Dt(sel),it=items(sel),ok=it.filter(q=>q.ok).length;
+  const L=it.filter(q=>q.sec=='l'),P=it.filter(q=>q.sec=='p'),Dd=it.filter(q=>q.sec=='d');
+  const title=sel==TODAY?'Сегодня':sel==TODAY+1?'Завтра':sel==TODAY-1?'Вчера':cap(DWF[x.w]);
+  let h=`<div class="ch"><div><span class="lbl">${cap(DWF[x.w])}, ${fd(sel)}</span><h2>${title}</h2></div><div class="prog"><b>${ok} из ${it.length}</b><div class="pbar"><i style="width:${it.length?ok/it.length*100:0}%"></i></div></div></div>${strip()}`;
+  if(sel!=TODAY)h+=`<div class="bar" style="margin:8px 0 0"><button class="btn ghost" data-ctoday="1">К сегодняшнему дню</button></div>`;
+  if(it.length&&it.every(q=>q.ok))h+=`<h3 class="cat"></h3><div class="doneb">Всё сделано — дом сияет ✓</div>`;
+  if(L.length)h+=`<h3 class="cat late">Перенесено с прошлых дней</h3>`+L.map(row).join('');
+  h+=`<h3 class="cat">Каждый день</h3>`+Dd.map(row).join('');
+  h+=`<h3 class="cat">По графику</h3>`+(P.length?P.map(row).join(''):'<p class="note">Сегодня по графику ничего — только ежедневное.</p>');
+  if(sel>TODAY)h+='<p class="note" style="margin-top:12px">Это будущий день — отмечать можно, когда он наступит.</p>';
+  return h;
+ }
+ function week(){
+  const m=mon(sel);
+  return `<div class="ch"><div><span class="lbl">${fd(m)} — ${fd(m+6)}</span><h2>План недели</h2></div></div><div class="bar"><div class="seg"><button data-cw="-1" aria-label="Предыдущая неделя">‹ Раньше</button><button data-cw="1" aria-label="Следующая неделя">Позже ›</button></div></div><div class="grid">`+[0,1,2,3,4,5,6].map(i=>{const n=m+i,y=Dt(n),a=T.filter(t=>t.k!='d'&&isDue(t,n));
+   return `<button class="day wd${n==TODAY?' now':''}" data-cday="${n}" data-go="1"><h3>${cap(DWF[y.w])}, ${y.d} <small>${a.length+3} дел</small></h3>${a.length?a.map(t=>`<span class="tag${'nbmh'.includes(t.k)?' rare':''}">${t.n}</span>`).join(''):'<p>Только ежедневное — день отдыха</p>'}</button>`}).join('')+`</div><p class="note" style="margin-top:12px">Красным — редкие дела (раз в 10 дней и реже). Плюс каждый день: посуда, вещи по местам, плита. Нажми на день, чтобы открыть его.</p>`;
+ }
+ const when=t=>{switch(t.k){case'd':return'каждый день';case'w':return t.a.length>1?t.a.map(i=>DW[i]).join(' и '):'по '+DWA[t.a[0]];
+  case'n':return'каждые 10 дней';case'b':return DW[t.a].toLowerCase()+', через неделю';case'm':return t.a+'-го числа';
+  case'h':return MN[t.a]+' и '+MN[t.a+6]+', '+t.b+'-я суббота'}};
+ function all(){
+  return `<div class="ch"><div><span class="lbl">Все дела и когда они будут</span><h2>Весь график</h2></div></div>`+['d','w2','w1','n','b','m','h'].map(k=>`<h3 class="cat">${cap(FREQ[k])}</h3>`+T.filter(t=>fk(t)==k).map(t=>{const nx=nextDue(t,TODAY);
+   return `<div class="row"><span class="n" style="font-weight:700">${t.n}</span><span class="q mut">${k=='d'?'':'<b style="color:var(--ink)">'+(nx==TODAY?'сегодня':nx==TODAY+1?'завтра':fd(nx))+'</b> · '}${when(t)}</span></div>`}).join('')).join('')
+   +`<div class="bar" style="margin-top:24px"><button class="btn ghost" id="creset">Сбросить все отметки уборки</button></div>`;
+ }
+ return{
+  render(el,v){el.innerHTML=v=='week'?week():v=='all'?all():day()},
+  click(t){
+   if(t.dataset.task){if(sel>TODAY)return 2;const a=C.done[sel]||(C.done[sel]=[]),i=a.indexOf(t.dataset.task);i<0?a.push(t.dataset.task):a.splice(i,1);if(!a.length)delete C.done[sel];csave();return 1}
+   if(t.dataset.cday){sel=+t.dataset.cday;return t.dataset.go?'day':1}
+   if(t.dataset.cw){sel+=7*t.dataset.cw;return 1}
+   if(t.dataset.ctoday){sel=TODAY;return 1}
+   if(t.id=='creset'){if(t.dataset.c){C={start:TODAY,done:{}};csave();return 1}t.dataset.c=1;t.textContent='Точно сбросить? Нажми ещё раз';return 2}
+   return 0;
+  }
+ };
+})();
 
 let last=null;
 function openDish(id){
@@ -216,6 +347,10 @@ function closeDish(){$('sheet').hidden=true;last?.focus?.()}
 
 document.addEventListener('click',e=>{
  const t=e.target.closest('button,input');if(!t)return;
+ if(t.dataset.sec){S.sec=t.dataset.sec;show();return}
+ if(t.dataset.ctab){S.ctab=t.dataset.ctab;S.sec='clean';show();return}
+ const r=CL.click(t);
+ if(r){if(r==='day'){S.ctab='day';show();scrollTo(0,0);return}if(r===1){const y=scrollY;render();scrollTo(0,y)}return}
  if(t.dataset.tab)tab(t.dataset.tab);
  else if(t.dataset.week){S.week=+t.dataset.week;render();save()}
  else if(t.dataset.dish)openDish(t.dataset.dish);
@@ -237,10 +372,12 @@ function start(d){
  try{const s=JSON.parse(localStorage.getItem(K)||'null');if(s)S={...S,...s}}catch(e){}
  if(d&&d.tab)S={...S,...d};
  if(!Array.isArray(S.bought)||S.bought.length<2)S.bought=[[],[]];
- tab(S.tab);
+ if(S.sec!=='clean')S.sec='kitchen';
+ if(!['day','week','all'].includes(S.ctab))S.ctab='day';
+ show();
 }
-start({});
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
 </body>
