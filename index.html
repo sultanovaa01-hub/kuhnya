@@ -243,9 +243,9 @@ function render(){if(S.sec==='clean'){CL.render($('v-clean'),S.ctab);return}if(S
 /* ---------- Уборка ---------- */
 const CL=(()=>{
  const T=[
-  ['dish','Посуда','d'],['things','Вещи по местам','d'],['stove','Газовая плита','d'],
+  ['dish','Посуда','d'],['things','Вещи по местам','d'],['stove','Газовая плита','d'],['sink','Раковина','d'],['sweep','Подмести пол','d'],
   ['wash','Стирка','w',[1,5]],['fl1','Мытьё полов, 1 этаж','w',[2,5]],['wc1','Санузел, 1 этаж','w',[3,6]],
-  ['plants','Полить растения','w',[1]],['dust1','Пыль с поверхностей, 1 этаж','w',[2]],['dust2','Пыль с поверхностей, 2 этаж','w',[3]],['stairs','Убрать под лестницей','w',[3]],['wc2','Санузел, 2 этаж','w',[4]],['chairs','Стулья','w',[4]],['vac','Пылесос','w',[6]],['fl2','Мытьё полов, 2 этаж','w',[6]],
+  ['plants','Полить растения','w',[1]],['fridge','Холодильник','w',[1]],['kettle','Чайник','w',[5]],['dust1','Пыль с поверхностей, 1 этаж','w',[2]],['dust2','Пыль с поверхностей, 2 этаж','w',[3]],['stairs','Убрать под лестницей','w',[3]],['wc2','Санузел, 2 этаж','w',[4]],['chairs','Стулья','w',[4]],['vac','Пылесос','w',[6]],['fl2','Мытьё полов, 2 этаж','w',[6]],
   ['bed','Смена постельного белья','n',10],
   ['facade','Кухонный фасад','b',2,0],['hood','Вытяжка','b',2,0],['oven','Духовка','b',4,1],['micro','Микроволновка','b',4,1],
   ['tambur','Тамбур','b',0,0],['yard','Двор','b',0,0],['balcony','Балкон','b',0,1],
@@ -312,7 +312,7 @@ const CL=(()=>{
  function week(){
   const m=mon(sel);
   return `<div class="ch"><div><span class="lbl">${fd(m)} — ${fd(m+6)}</span><h2>План недели</h2></div></div><div class="bar"><div class="seg"><button data-cw="-1" aria-label="Предыдущая неделя">‹ Раньше</button><button data-cw="1" aria-label="Следующая неделя">Позже ›</button></div></div><div class="grid">`+[0,1,2,3,4,5,6].map(i=>{const n=m+i,y=Dt(n),a=T.filter(t=>t.k!='d'&&isDue(t,n));
-   return `<button class="day wd${n==TODAY?' now':''}" data-cday="${n}" data-go="1"><h3>${cap(DWF[y.w])}, ${y.d} <small>${a.length+3} дел</small></h3>${a.length?a.map(t=>`<span class="tag${'nbmh'.includes(t.k)?' rare':''}">${t.n}</span>`).join(''):'<p>Только ежедневное — день отдыха</p>'}</button>`}).join('')+`</div><p class="note" style="margin-top:12px">Красным — редкие дела (раз в 10 дней и реже). Плюс каждый день: посуда, вещи по местам, плита. Нажми на день, чтобы открыть его.</p>`;
+   return `<button class="day wd${n==TODAY?' now':''}" data-cday="${n}" data-go="1"><h3>${cap(DWF[y.w])}, ${y.d} <small>${a.length+T.filter(t=>t.k=='d').length} дел</small></h3>${a.length?a.map(t=>`<span class="tag${'nbmh'.includes(t.k)?' rare':''}">${t.n}</span>`).join(''):'<p>Только ежедневное — день отдыха</p>'}</button>`}).join('')+`</div><p class="note" style="margin-top:12px">Красным — редкие дела (раз в 10 дней и реже). Плюс каждый день: посуда, вещи по местам, плита, раковина, подмести пол. Нажми на день, чтобы открыть его.</p>`;
  }
  const when=t=>{switch(t.k){case'd':return'каждый день';case'w':return t.a.length>1?t.a.map(i=>DW[i]).join(' и '):'по '+DWA[t.a[0]];
   case'n':return'каждые 10 дней';case'b':return DW[t.a].toLowerCase()+', через неделю';case'm':return t.a+'-го числа';
